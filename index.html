@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CMMC · 版本归档</title>
+<style>
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:#0f1115;color:#e6e8eb;line-height:1.6}
+  .wrap{max-width:860px;margin:0 auto;padding:40px 20px 60px}
+  h1{font-size:26px;margin:0 0 6px}
+  .sub{color:#8b949e;font-size:14px;margin-bottom:28px}
+  .item{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#161b22;border:1px solid #2a2f37;border-radius:10px;padding:16px 18px;margin-bottom:12px;text-decoration:none;color:inherit;transition:border-color .15s}
+  .item:hover{border-color:#58a6ff}
+  .time{font-size:16px;font-weight:600}
+  .meta{font-size:12px;color:#8b949e;margin-top:4px;word-break:break-all}
+  .tag{font-size:12px;padding:3px 10px;border-radius:20px;background:#1f6feb22;color:#58a6ff;white-space:nowrap}
+  .tag.old{background:#2a2f37;color:#8b949e}
+  .empty{color:#8b949e;text-align:center;padding:60px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CMMC 版本归档</h1>
+  <div class="sub" id="sub">加载中…</div>
+  <div id="list"><div class="empty">正在读取版本清单…</div></div>
+</div>
+<script>
+function fmtSize(b){return (b/1024/1024).toFixed(1)+' MB';}
+function fmtTime(iso){
+  const d=new Date(iso);
+  return d.toLocaleString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false});
+}
+fetch('versions.json',{cache:'no-cache'})
+  .then(r=>r.json())
+  .then(data=>{
+    const vs=data.versions||[];
+    document.getElementById('sub').textContent=
+      '共 '+vs.length+' 个历史版本 · 自动抓取，检测到更新才记录';
+    const list=document.getElementById('list');
+    if(!vs.length){list.innerHTML='<div class="empty">还没有任何版本快照</div>';return;}
+    list.innerHTML=vs.map((v,i)=>{
+      const tag=i===0?'<span class="tag">最新</span>':'<span class="tag old">v'+(vs.length-i)+'</span>';
+      return '<a class="item" href="'+v.play_url+'">'+
+        '<div><div class="time">'+fmtTime(v.timestamp)+'</div>'+
+        '<div class="meta">'+v.id+' · '+fmtSize(v.size)+' · '+v.sha256.slice(0,12)+'</div></div>'+
+        tag+'</a>';
+    }).join('');
+  })
+  .catch(e=>{
+    document.getElementById('list').innerHTML='<div class="empty">版本清单加载失败：'+e.message+'</div>';
+    document.getElementById('sub').textContent='';
+  });
+</script>
+</body>
+</html>

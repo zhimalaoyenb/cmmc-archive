@@ -1,0 +1,47 @@
+name: 抓取源码快照
+
+on:
+  schedule:
+    # 每 30 分钟检测一次（UTC）。沙箱休眠时会自动跳过，不记录空版本。
+    - cron: "*/30 * * * *"
+  workflow_dispatch:  # 允许在 Actions 页面手动触发
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 执行抓取
+        env:
+          SHARE_URL: https://a1c43594f001fb2e0.app.workbuddy.host/?sharecode=V35FVSO5YR
+          MAX_VERSIONS: "18"
+        run: python3 scripts/snapshot.py
+
+      - name: 提交新版本
+        run: |
+          set -e
+          if [ ! -f .snapshot_changed ]; then
+            echo "无新增版本，跳过提交"
+            exit 0
+          fi
+          VID=$(cat .snapshot_changed)
+          rm -f .snapshot_changed
+          git config user.name "cmmc-archive-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "没有文件变化"
+            exit 0
+          fi
+          git commit -m "snapshot: ${VID}"
+          git push
+          echo "已推送版本 ${VID}"
