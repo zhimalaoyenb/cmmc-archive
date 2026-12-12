@@ -164,7 +164,18 @@ def main():
 
     vdir = VERSIONS_DIR / vid
     vdir.mkdir(parents=True, exist_ok=True)
-    (vdir / "index.html").write_bytes(raw)
+
+    # 拆分优化：骨架 + assets 外置数据块，加载器前移到 ~32KB，进度条显示真实进度。
+    # 原始单文件不落盘；需要时用 scripts/build_play.py restore 无损还原（hash 已验证一致）。
+    try:
+        import build_play
+        split_info = build_play.split_html(raw, vdir)
+        log(f"已拆分优化: {split_info['chunks']} 个外置块，骨架 {split_info['skeleton_mb']}MB，"
+            f"加载器位置 {split_info['loader_pos_kb']}KB")
+    except Exception as e:
+        log(f"拆分失败，回退保存原始单文件: {e}")
+        (vdir / "index.html").write_bytes(raw)
+        split_info = None
 
     entry = {
         "id": vid,
@@ -173,6 +184,7 @@ def main():
         "size": len(raw),
         "path": f"versions/{vid}/index.html",
         "play_url": f"versions/{vid}/",
+        "optimized": bool(split_info),
     }
     versions.insert(0, entry)
     data["updated_at"] = entry["timestamp"]

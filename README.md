@@ -17,10 +17,30 @@
 ## 目录结构
 
 ```
-versions/<时间戳>/index.html   每次更新的完整源码（单文件，可直接游玩）
-versions.json                 版本清单（主站编年史读取它）
-scripts/snapshot.py           抓取脚本
-.github/workflows/snapshot.yml  定时任务
+versions/<时间戳>/index.html          优化版骨架（含加载器，~18MB，直接游玩这个）
+versions/<时间戳>/assets/chunk-*.js   外置数据块（52 个，并行加载）
+versions/<时间戳>/assets/chunks.json  还原映射表
+versions.json                         版本清单（主站编年史读取它）
+scripts/snapshot.py                   抓取脚本（抓取后自动拆分）
+scripts/build_play.py                 拆分 / 无损还原工具
+.github/workflows/snapshot.yml        定时任务
+```
+
+## 加载优化（为什么拆分）
+
+原始源码是 47.8MB 单文件：红色加载界面在 31KB 处，但更新进度条的代码在 **8.9MB** 处，
+导致下载前期进度条一直停在 0%，看起来像卡死。
+
+拆分后：
+- 骨架含加载界面与进度条，加载器前移到 **~32KB**，浏览器一下就激活进度条；
+- 52 个数据块并行加载，进度条按加载数量显示**真实进度**；
+- 含 `document.currentScript.textContent` 的脚本保持内联（外置会让该值为空，破坏 Worker），已验证 `__SRCS` 完整。
+
+**源码无损**：`index.html` + `assets/` 与原始单文件逐字等价。需要原始单文件时：
+
+```bash
+python3 scripts/build_play.py restore versions/<时间戳> /tmp/original.html
+# 还原后 sha256 与 versions.json 中记录的 sha256 完全一致（已验证）
 ```
 
 ## 配置
