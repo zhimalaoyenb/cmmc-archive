@@ -165,17 +165,16 @@ def main():
     vdir = VERSIONS_DIR / vid
     vdir.mkdir(parents=True, exist_ok=True)
 
-    # 拆分优化：骨架 + assets 外置数据块，加载器前移到 ~32KB，进度条显示真实进度。
-    # 原始单文件不落盘；需要时用 scripts/build_play.py restore 无损还原（hash 已验证一致）。
+    # 下载器优化：index.html 是几 KB 的流式下载器（显示真实下载进度），
+    # game.html 是原始完整单文件（hash 与源码一致），下载完 document.write 注入执行。
     try:
         import build_play
-        split_info = build_play.split_html(raw, vdir)
-        log(f"已拆分优化: {split_info['chunks']} 个外置块，骨架 {split_info['skeleton_mb']}MB，"
-            f"加载器位置 {split_info['loader_pos_kb']}KB")
+        play_info = build_play.build(raw, vdir)
+        log(f"已生成下载器版: 加载页 {play_info['loader_kb']}KB，游戏文件 {play_info['game_mb']}MB")
     except Exception as e:
-        log(f"拆分失败，回退保存原始单文件: {e}")
+        log(f"下载器生成失败，回退保存原始单文件: {e}")
         (vdir / "index.html").write_bytes(raw)
-        split_info = None
+        play_info = None
 
     entry = {
         "id": vid,
@@ -184,7 +183,7 @@ def main():
         "size": len(raw),
         "path": f"versions/{vid}/index.html",
         "play_url": f"versions/{vid}/",
-        "optimized": bool(split_info),
+        "optimized": bool(play_info),
     }
     versions.insert(0, entry)
     data["updated_at"] = entry["timestamp"]

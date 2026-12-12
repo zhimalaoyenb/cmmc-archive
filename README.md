@@ -17,30 +17,30 @@
 ## 目录结构
 
 ```
-versions/<时间戳>/index.html          优化版骨架（含加载器，~18MB，直接游玩这个）
-versions/<时间戳>/assets/chunk-*.js   外置数据块（52 个，并行加载）
-versions/<时间戳>/assets/chunks.json  还原映射表
-versions.json                         版本清单（主站编年史读取它）
-scripts/snapshot.py                   抓取脚本（抓取后自动拆分）
-scripts/build_play.py                 拆分 / 无损还原工具
-.github/workflows/snapshot.yml        定时任务
+versions/<时间戳>/index.html    下载器页面（2.3KB，显示真实下载进度）
+versions/<时间戳>/game.html     原始完整单文件（47.8MB，与源码逐字一致）
+versions/<时间戳>/build.json    构建信息（含 sha256）
+versions.json                   版本清单（主站编年史读取它）
+scripts/snapshot.py             抓取脚本（抓取后自动生成下载器版）
+scripts/build_play.py           下载器构建 / 校验工具
+.github/workflows/snapshot.yml  定时任务
 ```
 
-## 加载优化（为什么拆分）
+## 加载优化（为什么用下载器）
 
 原始源码是 47.8MB 单文件：红色加载界面在 31KB 处，但更新进度条的代码在 **8.9MB** 处，
-导致下载前期进度条一直停在 0%，看起来像卡死。
+慢速网络下骨架要下载几十秒，进度条一直停在 0%，看起来像卡死。
 
-拆分后：
-- 骨架含加载界面与进度条，加载器前移到 **~32KB**，浏览器一下就激活进度条；
-- 52 个数据块并行加载，进度条按加载数量显示**真实进度**；
-- 含 `document.currentScript.textContent` 的脚本保持内联（外置会让该值为空，破坏 Worker），已验证 `__SRCS` 完整。
+解决方案：`index.html` 是一个 2.3KB 的下载器：
 
-**源码无损**：`index.html` + `assets/` 与原始单文件逐字等价。需要原始单文件时：
+- 用 `fetch` + `ReadableStream` **流式下载** `game.html`，按 `Content-Length` 计算并显示**真实下载进度 0→100%**；
+- 下载完成后用 `document.write` 注入原始页面，其脚本（含 `document.currentScript.textContent`）正常同步执行；
+- 游戏自己的加载器随后接管，显示"正在准备贴图…"。
+
+**源码无损**：`game.html` 就是原始单文件，sha256 与 `versions.json` 记录一致。校验：
 
 ```bash
-python3 scripts/build_play.py restore versions/<时间戳> /tmp/original.html
-# 还原后 sha256 与 versions.json 中记录的 sha256 完全一致（已验证）
+python3 scripts/build_play.py check versions/<时间戳> /tmp/original.html
 ```
 
 ## 配置
