@@ -1,8 +1,0 @@
-{
- "version": 1,
- "mode": "downloader",
- "game": "game.html",
- "sha256": "02085216bd8f644b51d6a8fc7d6972722b8d6b7f8c7669dc076e4e81ee8fd2da",
- "size": 50162541,
- "note": "index.html 为流式下载器(几KB)，game.html 为原始单文件；下载完 document.write 注入执行。"
-}

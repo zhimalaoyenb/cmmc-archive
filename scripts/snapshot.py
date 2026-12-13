@@ -165,16 +165,9 @@ def main():
     vdir = VERSIONS_DIR / vid
     vdir.mkdir(parents=True, exist_ok=True)
 
-    # 下载器优化：index.html 是几 KB 的流式下载器（显示真实下载进度），
-    # game.html 是原始完整单文件（hash 与源码一致），下载完 document.write 注入执行。
-    try:
-        import build_play
-        play_info = build_play.build(raw, vdir)
-        log(f"已生成下载器版: 加载页 {play_info['loader_kb']}KB，游戏文件 {play_info['game_mb']}MB")
-    except Exception as e:
-        log(f"下载器生成失败，回退保存原始单文件: {e}")
-        (vdir / "index.html").write_bytes(raw)
-        play_info = None
+    # 直接保存原始完整单文件：与官方加载动画完全一致，不改写任何源码。
+    # （卡 0% 的根因是沙箱休眠，非加载器设计问题，故用回原版。）
+    (vdir / "index.html").write_bytes(raw)
 
     entry = {
         "id": vid,
@@ -183,7 +176,6 @@ def main():
         "size": len(raw),
         "path": f"versions/{vid}/index.html",
         "play_url": f"versions/{vid}/",
-        "optimized": bool(play_info),
     }
     versions.insert(0, entry)
     data["updated_at"] = entry["timestamp"]

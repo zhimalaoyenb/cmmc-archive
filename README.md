@@ -17,31 +17,19 @@
 ## 目录结构
 
 ```
-versions/<时间戳>/index.html    下载器页面（2.3KB，显示真实下载进度）
-versions/<时间戳>/game.html     原始完整单文件（47.8MB，与源码逐字一致）
-versions/<时间戳>/build.json    构建信息（含 sha256）
+versions/<时间戳>/index.html    原始完整单文件（47.8MB，与官方源码逐字一致，直接游玩）
 versions.json                   版本清单（主站编年史读取它）
-scripts/snapshot.py             抓取脚本（抓取后自动生成下载器版）
-scripts/build_play.py           下载器构建 / 校验工具
+scripts/snapshot.py             抓取脚本（抓取后直接保存原始单文件）
+scripts/build_play.py           拆分 / 还原工具（备用，当前未启用）
 .github/workflows/snapshot.yml  定时任务
 ```
 
-## 加载优化（为什么用下载器）
+## 为什么用原始单文件
 
-原始源码是 47.8MB 单文件：红色加载界面在 31KB 处，但更新进度条的代码在 **8.9MB** 处，
-慢速网络下骨架要下载几十秒，进度条一直停在 0%，看起来像卡死。
+每个版本就是官方源码的完整拷贝，加载动画、进度显示与官方在线版**完全一致**，不改写任何代码。
+（早前卡 0% 的根因是 WorkBuddy 沙箱休眠时抓不到内容，并非加载器设计问题；沙箱正常时原版加载流畅。）
 
-解决方案：`index.html` 是一个 2.3KB 的下载器：
-
-- 用 `fetch` + `ReadableStream` **流式下载** `game.html`，按 `Content-Length` 计算并显示**真实下载进度 0→100%**；
-- 下载完成后用 `document.write` 注入原始页面，其脚本（含 `document.currentScript.textContent`）正常同步执行；
-- 游戏自己的加载器随后接管，显示"正在准备贴图…"。
-
-**源码无损**：`game.html` 就是原始单文件，sha256 与 `versions.json` 记录一致。校验：
-
-```bash
-python3 scripts/build_play.py check versions/<时间戳> /tmp/original.html
-```
+版本文件的 sha256 记录在 `versions.json` 中，可随时校验完整性。
 
 ## 配置
 
