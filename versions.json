@@ -3,6 +3,14 @@
   "source": "https://a1c43594f001fb2e0.app.workbuddy.host/?sharecode=V35FVSO5YR",
   "versions": [
     {
+      "id": "2026-12-15_12-00-10Z",
+      "timestamp": "2026-12-15T12:00:10.398341Z",
+      "sha256": "818890a2ce5125a9980ccbf5105ebc6c46fc49185d7fac324170b10a3b66e2c0",
+      "size": 58007200,
+      "path": "versions/2026-12-15_12-00-10Z/index.html",
+      "play_url": "versions/2026-12-15_12-00-10Z/"
+    },
+    {
       "id": "2026-12-13_18-09-20Z",
       "timestamp": "2026-12-13T18:09:20.896948Z",
       "sha256": "98fa0cb62da608f9112dda7c297c294b995d1e5da0ecd8ce0579b534cdb0f538",
@@ -20,8 +28,8 @@
       "optimized": true
     }
   ],
-  "count": 2,
-  "updated_at": "2026-12-13T18:09:20.896948Z",
-  "last_checked_at": "2026-12-13T18:09:20.896948Z",
-  "latest": "2026-12-13_18-09-20Z"
+  "count": 3,
+  "updated_at": "2026-12-15T12:00:10.398341Z",
+  "last_checked_at": "2026-12-15T12:00:10.398341Z",
+  "latest": "2026-12-15_12-00-10Z"
 }
