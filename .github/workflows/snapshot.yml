@@ -2,8 +2,8 @@ name: 抓取源码快照
 
 on:
   schedule:
-    # 每 10 分钟检测一次（UTC）。沙箱休眠时会自动跳过，不记录空版本。
-    - cron: "*/10 * * * *"
+    # 每 10 分钟检测一次（UTC），错开整点高峰，减少调度延迟/丢弃。
+    - cron: "7,17,27,37,47,57 * * * *"
   workflow_dispatch:  # 允许在 Actions 页面手动触发
 
 permissions:

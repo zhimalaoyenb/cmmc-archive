@@ -102,7 +102,7 @@ def load_manifest():
             return json.loads(MANIFEST.read_text(encoding="utf-8"))
         except Exception as e:
             log(f"versions.json 读取失败，将重建: {e}")
-    return {"project": "CMMC", "source": SHARE_URL, "versions": []}
+    return {"project": "Minecraft", "source": SHARE_URL, "versions": []}
 
 
 def save_manifest(data):
